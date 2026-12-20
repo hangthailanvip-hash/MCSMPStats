@@ -5,6 +5,7 @@ import net.milkbowl.vault.economy.Economy;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.Sound;
 import org.bukkit.Statistic;
 import org.bukkit.block.ShulkerBox;
 import org.bukkit.command.Command;
@@ -12,6 +13,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
@@ -40,10 +42,10 @@ public class MCSMPStats extends JavaPlugin implements Listener {
 
         new StatsExpansion().register();
         Bukkit.getPluginManager().registerEvents(this, this);
-        getLogger().info("MCSMPStats v2.3 (Stats B + ItemFrame Dupe + ShortMoney) da hoat dong!");
+        getLogger().info("MCSMPStats v2.5 da hoat dong!");
     }
 
-    // --- TỰ ĐỔI K, M, B, T CHO LỆNH /PAY VÀ /MONEY ---
+    // Tự đổi k, m, b, t cho lệnh /pay và /money
     private String expandMoneyCommand(String rawCommand) {
         String[] parts = rawCommand.split(" ");
         if (parts.length < 3) return rawCommand;
@@ -92,7 +94,7 @@ public class MCSMPStats extends JavaPlugin implements Listener {
         }
     }
 
-    // --- LỆNH ADMIN BẬT / TẮT DUPE (/framedupe) ---
+    // Lệnh Admin bật/tắt Dupe (/framedupe)
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (!command.getName().equalsIgnoreCase("framedupe")) return false;
@@ -119,37 +121,49 @@ public class MCSMPStats extends JavaPlugin implements Listener {
         saveConfig();
 
         if (dupeEnabled) {
-            sender.sendMessage("§a§l[MCSMP] §fTính năng Item Frame Dupe đã được §a§lBẬT§f!");
+            sender.sendMessage("§a§l[MCSMP] §fItem Frame Dupe đã §a§lBẬT§f!");
         } else {
-            sender.sendMessage("§c§l[MCSMP] §fTính năng Item Frame Dupe đã được §c§lTẮT§f!");
+            sender.sendMessage("§c§l[MCSMP] §fItem Frame Dupe đã §c§lTẮT§f!");
         }
         return true;
     }
 
-    // --- ITEM FRAME DUPE (50% TỶ LỆ NHÂN ĐÔI KHI ĐẬP KHUNG) ---
-    @EventHandler
+    // Item Frame Dupe 50/50 (50% x2 / 50% mất sạch)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onItemFrameHit(EntityDamageByEntityEvent event) {
         if (!dupeEnabled) return;
         if (!(event.getEntity() instanceof ItemFrame frame)) return;
-        if (!(event.getDamager() instanceof Player)) return;
+        if (!(event.getDamager() instanceof Player player)) return;
 
         ItemStack inside = frame.getItem();
         if (inside.getType() == Material.AIR) return;
 
         if (inside.getItemMeta() instanceof BlockStateMeta meta && meta.getBlockState() instanceof ShulkerBox shulker) {
-            if (!shulker.getInventory().isEmpty()) return;
+            if (!shulker.getInventory().isEmpty()) {
+                player.sendMessage("§cKhông thể dupe Hộp Shulker đang chứa đồ bên trong!");
+                return;
+            }
         }
 
+        ItemStack clonedItem = inside.clone();
+        frame.setItem(null);
+
         if (random.nextInt(100) < 50) {
-            frame.getWorld().dropItemNaturally(frame.getLocation(), inside.clone());
+            frame.getWorld().dropItemNaturally(frame.getLocation(), clonedItem.clone());
+            frame.getWorld().dropItemNaturally(frame.getLocation(), clonedItem.clone());
+            player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.5f);
+            player.sendActionBar(net.kyori.adventure.text.Component.text("§a§l✔ NHÂN ĐÔI THÀNH CÔNG (x2)!"));
+        } else {
+            player.playSound(player.getLocation(), Sound.BLOCK_GLASS_BREAK, 1.0f, 0.8f);
+            player.sendActionBar(net.kyori.adventure.text.Component.text("§c§l✘ XUI RỒI! MẤT SẠCH VẬT PHẨM!"));
         }
     }
 
-    // --- BẢNG ĐIỂM PLACEHOLDERAPI (CÓ ĐƠN VỊ B, M, K) ---
+    // Bảng điểm PlaceholderAPI (B, M, K)
     private static class StatsExpansion extends PlaceholderExpansion {
         @Override public @NotNull String getIdentifier() { return "mcsmp"; }
         @Override public @NotNull String getAuthor() { return "Vuacheatontop"; }
-        @Override public @NotNull String getVersion() { return "2.3"; }
+        @Override public @NotNull String getVersion() { return "2.5"; }
         @Override public boolean persist() { return true; }
 
         @Override
