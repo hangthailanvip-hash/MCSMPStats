@@ -1,0 +1,6 @@
+name: MCSMPStats
+version: 1.0
+main: vn.mcsmp.MCSMPStats
+api-version: '1.21'
+depend: [PlaceholderAPI]
+softdepend: [Vault]
