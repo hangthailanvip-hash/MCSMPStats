@@ -1,6 +1,11 @@
 name: MCSMPStats
-version: 1.0
+version: 2.3
 main: vn.mcsmp.MCSMPStats
 api-version: '1.21'
 depend: [PlaceholderAPI]
 softdepend: [Vault]
+commands:
+  framedupe:
+    description: Bat hoac tat tinh nang Item Frame Dupe
+    usage: /framedupe [on|off]
+    permission: op
