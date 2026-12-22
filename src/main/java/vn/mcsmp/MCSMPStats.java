@@ -4,7 +4,6 @@ import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import net.kyori.adventure.text.Component;
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.*;
-import org.bukkit.block.ShulkerBox;
 import org.bukkit.command.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.*;
@@ -12,7 +11,6 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.server.ServerCommandEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.BlockStateMeta;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
@@ -110,10 +108,7 @@ public class MCSMPStats extends JavaPlugin implements Listener {
         if (!dupeEnabled || !(e.getEntity() instanceof ItemFrame frame) || !(e.getDamager() instanceof Player p)) return;
         ItemStack inside = frame.getItem();
         if (inside.getType() == Material.AIR) return;
-        if (inside.getItemMeta() instanceof BlockStateMeta meta && meta.getBlockState() instanceof ShulkerBox shulker && !shulker.getInventory().isEmpty()) {
-            p.sendMessage("§cKhông thể dupe Hộp Shulker đang chứa đồ!");
-            return;
-        }
+
         ItemStack clone = inside.clone();
         frame.setItem(null);
         frame.getWorld().dropItemNaturally(frame.getLocation(), clone.clone());
@@ -130,7 +125,7 @@ public class MCSMPStats extends JavaPlugin implements Listener {
     private static class StatsExpansion extends PlaceholderExpansion {
         @Override public @NotNull String getIdentifier() { return "mcsmp"; }
         @Override public @NotNull String getAuthor() { return "Vuacheatontop"; }
-        @Override public @NotNull String getVersion() { return "3.1"; }
+        @Override public @NotNull String getVersion() { return "3.2"; }
         @Override public boolean persist() { return true; }
 
         @Override
