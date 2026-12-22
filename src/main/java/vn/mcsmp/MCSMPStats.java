@@ -1,6 +1,7 @@
 package vn.mcsmp;
 
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
+import net.kyori.adventure.text.Component;
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -42,10 +43,10 @@ public class MCSMPStats extends JavaPlugin implements Listener {
 
         new StatsExpansion().register();
         Bukkit.getPluginManager().registerEvents(this, this);
-        getLogger().info("MCSMPStats v2.5 da hoat dong!");
+        getLogger().info("MCSMPStats (Safe 50/50 Dupe) da hoat dong!");
     }
 
-    // Tự đổi k, m, b, t cho lệnh /pay và /money
+    // --- TỰ ĐỔI K, M, B, T CHO LỆNH /PAY VÀ /MONEY ---
     private String expandMoneyCommand(String rawCommand) {
         String[] parts = rawCommand.split(" ");
         if (parts.length < 3) return rawCommand;
@@ -94,7 +95,7 @@ public class MCSMPStats extends JavaPlugin implements Listener {
         }
     }
 
-    // Lệnh Admin bật/tắt Dupe (/framedupe)
+    // --- LỆNH ADMIN BẬT / TẮT DUPE (/framedupe) ---
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (!command.getName().equalsIgnoreCase("framedupe")) return false;
@@ -128,7 +129,7 @@ public class MCSMPStats extends JavaPlugin implements Listener {
         return true;
     }
 
-    // Item Frame Dupe 50/50 (50% x2 / 50% mất sạch)
+    // --- ITEM FRAME DUPE 50/50 AN TOÀN (50% x2 / 50% GIỮ NGUYÊN 1 MÓN GỐC) ---
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onItemFrameHit(EntityDamageByEntityEvent event) {
         if (!dupeEnabled) return;
@@ -149,21 +150,24 @@ public class MCSMPStats extends JavaPlugin implements Listener {
         frame.setItem(null);
 
         if (random.nextInt(100) < 50) {
+            // 50% Thành công: Rơi ra 2 món (thêm 1 món)
             frame.getWorld().dropItemNaturally(frame.getLocation(), clonedItem.clone());
             frame.getWorld().dropItemNaturally(frame.getLocation(), clonedItem.clone());
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.5f);
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§a§l✔ NHÂN ĐÔI THÀNH CÔNG (x2)!"));
+            player.sendActionBar(Component.text("§a§l✔ NHÂN ĐÔI THÀNH CÔNG (x2)!"));
         } else {
-            player.playSound(player.getLocation(), Sound.BLOCK_GLASS_BREAK, 1.0f, 0.8f);
-            player.sendActionBar(net.kyori.adventure.text.Component.text("§c§l✘ XUI RỒI! MẤT SẠCH VẬT PHẨM!"));
+            // 50% Thất bại: Rơi lại đúng 1 món gốc, không mất đồ
+            frame.getWorld().dropItemNaturally(frame.getLocation(), clonedItem.clone());
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.8f, 0.8f);
+            player.sendActionBar(Component.text("§e§l✘ KHÔNG NHÂN ĐÔI ĐƯỢC! (Giữ nguyên đồ gốc)"));
         }
     }
 
-    // Bảng điểm PlaceholderAPI (B, M, K)
+    // --- BẢNG ĐIỂM PLACEHOLDERAPI (B, M, K) ---
     private static class StatsExpansion extends PlaceholderExpansion {
         @Override public @NotNull String getIdentifier() { return "mcsmp"; }
         @Override public @NotNull String getAuthor() { return "Vuacheatontop"; }
-        @Override public @NotNull String getVersion() { return "2.5"; }
+        @Override public @NotNull String getVersion() { return "2.9"; }
         @Override public boolean persist() { return true; }
 
         @Override
