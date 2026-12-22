@@ -43,11 +43,11 @@ public class MCSMPStats extends JavaPlugin implements Listener {
 
         new StatsExpansion().register();
         Bukkit.getPluginManager().registerEvents(this, this);
-        getLogger().info("MCSMPStats (Safe 50/50 Dupe) da hoat dong!");
+        getLogger().info("MCSMPStats v3.0 (Money + Shards k/m/b/t & Safe Dupe) da hoat dong!");
     }
 
-    // --- TỰ ĐỔI K, M, B, T CHO LỆNH /PAY VÀ /MONEY ---
-    private String expandMoneyCommand(String rawCommand) {
+    // --- TỰ ĐỔI K, M, B, T CHO CẢ LỆNH TIỀN VÀ LỆNH SHARDS ---
+    private String expandShortNumbers(String rawCommand) {
         String[] parts = rawCommand.split(" ");
         if (parts.length < 3) return rawCommand;
 
@@ -55,7 +55,8 @@ public class MCSMPStats extends JavaPlugin implements Listener {
         if (cmd.startsWith("/")) cmd = cmd.substring(1);
         if (cmd.contains(":")) cmd = cmd.substring(cmd.indexOf(":") + 1);
 
-        if (!cmd.equals("pay") && !cmd.equals("money") && !cmd.equals("eco") && !cmd.equals("bal") && !cmd.equals("balance")) {
+        if (!cmd.equals("pay") && !cmd.equals("money") && !cmd.equals("eco") && !cmd.equals("bal") && !cmd.equals("balance")
+                && !cmd.equals("shards") && !cmd.equals("shard") && !cmd.equals("frozenshards")) {
             return rawCommand;
         }
 
@@ -81,7 +82,7 @@ public class MCSMPStats extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onPlayerCommand(PlayerCommandPreprocessEvent event) {
-        String converted = expandMoneyCommand(event.getMessage());
+        String converted = expandShortNumbers(event.getMessage());
         if (!converted.equals(event.getMessage())) {
             event.setMessage(converted);
         }
@@ -89,7 +90,7 @@ public class MCSMPStats extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onServerCommand(ServerCommandEvent event) {
-        String converted = expandMoneyCommand(event.getCommand());
+        String converted = expandShortNumbers(event.getCommand());
         if (!converted.equals(event.getCommand())) {
             event.setCommand(converted);
         }
@@ -150,13 +151,11 @@ public class MCSMPStats extends JavaPlugin implements Listener {
         frame.setItem(null);
 
         if (random.nextInt(100) < 50) {
-            // 50% Thành công: Rơi ra 2 món (thêm 1 món)
             frame.getWorld().dropItemNaturally(frame.getLocation(), clonedItem.clone());
             frame.getWorld().dropItemNaturally(frame.getLocation(), clonedItem.clone());
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.5f);
             player.sendActionBar(Component.text("§a§l✔ NHÂN ĐÔI THÀNH CÔNG (x2)!"));
         } else {
-            // 50% Thất bại: Rơi lại đúng 1 món gốc, không mất đồ
             frame.getWorld().dropItemNaturally(frame.getLocation(), clonedItem.clone());
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.8f, 0.8f);
             player.sendActionBar(Component.text("§e§l✘ KHÔNG NHÂN ĐÔI ĐƯỢC! (Giữ nguyên đồ gốc)"));
@@ -167,7 +166,7 @@ public class MCSMPStats extends JavaPlugin implements Listener {
     private static class StatsExpansion extends PlaceholderExpansion {
         @Override public @NotNull String getIdentifier() { return "mcsmp"; }
         @Override public @NotNull String getAuthor() { return "Vuacheatontop"; }
-        @Override public @NotNull String getVersion() { return "2.9"; }
+        @Override public @NotNull String getVersion() { return "3.0"; }
         @Override public boolean persist() { return true; }
 
         @Override
