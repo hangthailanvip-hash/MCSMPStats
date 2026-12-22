@@ -1,5 +1,5 @@
 name: MCSMPStats
-version: 2.5
+version: 3.1
 main: vn.mcsmp.MCSMPStats
 api-version: '1.21'
 depend: [PlaceholderAPI]
@@ -8,4 +8,20 @@ commands:
   framedupe:
     description: Bat hoac tat tinh nang Item Frame Dupe
     usage: /framedupe [on|off]
+    permission: op
+  gmc:
+    description: Chuyen nhanh sang che do Sang tao
+    usage: /gmc [ten]
+    permission: op
+  gms:
+    description: Chuyen nhanh sang che do Sinh ton
+    usage: /gms [ten]
+    permission: op
+  gma:
+    description: Chuyen nhanh sang che do Phieu luu
+    usage: /gma [ten]
+    permission: op
+  gmsp:
+    description: Chuyen nhanh sang che do Khan gia
+    usage: /gmsp [ten]
     permission: op
